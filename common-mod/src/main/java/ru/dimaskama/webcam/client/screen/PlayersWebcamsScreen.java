@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import ru.dimaskama.webcam.client.KnownSourceClient;
 import ru.dimaskama.webcam.client.WebcamModClient;
@@ -101,9 +101,9 @@ public class PlayersWebcamsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, delta);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, WebcamScreen.BACKGROUND_SPRITE, menuX, menuY, MENU_WIDTH, MENU_HEIGHT);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, WebcamScreen.BACKGROUND_SPRITE, menuX, menuY, MENU_WIDTH, MENU_HEIGHT);
         guiGraphics.text(font, title, (width - font.width(title)) >> 1, menuY + 7, 0xFF555555, false);
     }
 

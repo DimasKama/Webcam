@@ -3,9 +3,9 @@ package ru.dimaskama.webcam.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.util.UndashedUuid;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import ru.dimaskama.webcam.WebcamMod;
+import ru.dimaskama.webcam.client.render.DynamicImageTexture;
 import ru.dimaskama.webcam.net.KnownSource;
 
 import javax.annotation.Nullable;
@@ -20,6 +20,8 @@ public class KnownSourceClient {
     private final NativeImage customIcon;
     @Nullable
     private Identifier customIconId;
+    @Nullable
+    private DynamicImageTexture customIconTexture;
     private String nameForSearch;
 
     public KnownSourceClient(UUID uuid, String name) {
@@ -64,7 +66,7 @@ public class KnownSourceClient {
     public Identifier getCustomIcon() {
         if (customIcon != null && customIconId == null) {
             Identifier id = WebcamMod.id("custom_icon_" + UndashedUuid.toString(uuid));
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::getPath, customIcon));
+            customIconTexture = new DynamicImageTexture(id, customIcon);
             customIconId = id;
         }
         return customIconId;
@@ -80,8 +82,8 @@ public class KnownSourceClient {
     public void close() {
         if (customIcon != null) {
             Minecraft.getInstance().execute(() -> {
-                if (customIconId != null) {
-                    Minecraft.getInstance().getTextureManager().release(customIconId);
+                if (customIconTexture != null) {
+                    customIconTexture.close();
                 } else {
                     customIcon.close();
                 }

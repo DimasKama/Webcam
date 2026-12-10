@@ -9,10 +9,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import ru.dimaskama.webcam.*;
@@ -24,6 +28,7 @@ import ru.dimaskama.webcam.message.ServerMessaging;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class WebcamFabric implements ModInitializer {
 
@@ -126,8 +131,24 @@ public class WebcamFabric implements ModInitializer {
                     }
 
                     @Override
+                    public Predicate<CommandSourceStack> getWebcamconfigCommandRequirement() {
+                        // Since 26.4 only vanilla PermissionProviderCheck or Fabric PermissionPredicates are allowed here
+                        return PermissionPredicates.custom(context -> {
+                            CommandSourceStack commandSource = context.orElse(PermissionContext.COMMAND_SOURCE_STACK, null);
+                            if (commandSource != null) {
+                                return checkWebcamconfigCommandPermission(commandSource);
+                            }
+                            Entity entity = context.orElse(PermissionContext.ENTITY, null);
+                            if (entity != null) {
+                                return Permissions.check(entity, Webcam.WEBCAMCONFIG_COMMAND_PERMISSION, PermissionLevel.GAMEMASTERS);
+                            }
+                            return context.permissionLevel().isEqualOrHigherThan(PermissionLevel.GAMEMASTERS);
+                        }, false);
+                    }
+
+                    @Override
                     public boolean checkWebcamconfigCommandPermission(CommandSourceStack commandSource) {
-                        return Permissions.check(commandSource, Webcam.WEBCAMCONFIG_COMMAND_PERMISSION, 2);
+                        return Permissions.check(commandSource, Webcam.WEBCAMCONFIG_COMMAND_PERMISSION, PermissionLevel.GAMEMASTERS);
                     }
                 }
         );

@@ -46,12 +46,6 @@ dependencies {
     compileOnly("maven.modrinth:replaymod:${replaymod_version}")
 }
 
-loom {
-    mixin {
-        add("main")
-    }
-}
-
 shadowJar {
     // Exclude 32-bit binaries
     exclude("**/x86_32/**")

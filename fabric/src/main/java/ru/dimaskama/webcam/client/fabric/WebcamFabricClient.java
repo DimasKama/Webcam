@@ -1,7 +1,7 @@
 package ru.dimaskama.webcam.client.fabric;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -58,7 +58,7 @@ public class WebcamFabricClient implements ClientModInitializer {
             public RenderType createWebcamRenderType(String name, RenderPipeline renderPipeline, Identifier textureId) {
                 return RenderType.create(
                         name,
-                        RenderSetup.builder(renderPipeline)
+                        RenderSetup.nonOitBuilder(renderPipeline)
                                 .withTexture("Sampler0", textureId, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
                                 .createRenderSetup()
                 );

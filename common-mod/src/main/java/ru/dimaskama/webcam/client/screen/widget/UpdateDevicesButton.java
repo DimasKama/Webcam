@@ -5,7 +5,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -43,12 +43,12 @@ public class UpdateDevicesButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         updateActive(false);
         extractDefaultSprite(guiGraphics);
         int spriteX = getX() + ((getWidth() - 16) >> 1);
         int spriteY = getY() + ((getHeight() - 16) >> 1);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, spriteX, spriteY, 16, 16, active ? 0xFFFFFFFF : 0xFF777777);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SPRITE, spriteX, spriteY, 16, 16, active ? 0xFFFFFFFF : 0xFF777777);
     }
 
     @Override

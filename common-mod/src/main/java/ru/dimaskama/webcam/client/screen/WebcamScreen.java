@@ -6,8 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import ru.dimaskama.webcam.Webcam;
@@ -20,6 +19,7 @@ import ru.dimaskama.webcam.client.cap.Capturing;
 import ru.dimaskama.webcam.client.config.Resolution;
 import ru.dimaskama.webcam.client.config.ClientConfig;
 import ru.dimaskama.webcam.client.net.WebcamClient;
+import ru.dimaskama.webcam.client.render.DynamicImageTexture;
 import ru.dimaskama.webcam.client.screen.widget.*;
 import ru.dimaskama.webcam.net.packet.CloseSourceC2SPacket;
 import ru.dimaskama.webcam.net.packet.ShowWebcamsC2SPacket;
@@ -35,7 +35,7 @@ public class WebcamScreen extends Screen implements DeviceOutputListener {
     private static final int PREVIEW_DIM = 142;
     private static boolean showPreview = true;
     private static int previewTextureDeviceIndex;
-    private static DynamicTexture previewTexture;
+    private static DynamicImageTexture previewTexture;
     private final Screen parent;
     private final boolean notFromGame;
     private boolean firstInit = true;
@@ -96,9 +96,10 @@ public class WebcamScreen extends Screen implements DeviceOutputListener {
                     previewTextureDeviceIndex = selectedDevice;
                     NativeImage prevImage = previewTexture != null ? previewTexture.getPixels() : null;
                     NativeImage newImage = ImageUtil.createNativeImage(prevImage, width, height, rgba);
-                    if (newImage != prevImage) {
-                        previewTexture = new DynamicTexture(PREVIEW_TEXTURE::getPath, newImage);
-                        minecraft.getTextureManager().register(PREVIEW_TEXTURE, previewTexture);
+                    if (previewTexture == null) {
+                        previewTexture = new DynamicImageTexture(PREVIEW_TEXTURE, newImage);
+                    } else if (newImage != prevImage) {
+                        previewTexture.setPixels(newImage);
                     } else {
                         previewTexture.upload();
                     }
@@ -222,9 +223,9 @@ public class WebcamScreen extends Screen implements DeviceOutputListener {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, delta);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, menuX, menuY, menuWidth, MENU_HEIGHT);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, menuX, menuY, menuWidth, MENU_HEIGHT);
         guiGraphics.text(font, title, (width - font.width(title)) >> 1, menuY + 7, 0xFF555555, false);
         if (errorMessage != null) {
             if (System.currentTimeMillis() - errorMessageTime <= 4000L) {
@@ -232,7 +233,7 @@ public class WebcamScreen extends Screen implements DeviceOutputListener {
             }
         }
         if (showPreview && previewTexture != null && selectedDevice == previewTextureDeviceIndex && Capturing.isCapturing(selectedDevice)) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PREVIEW_TEXTURE, menuX + menuWidth - PREVIEW_DIM - 4, menuY + 21, 0.0F, 0.0F, PREVIEW_DIM, PREVIEW_DIM, PREVIEW_DIM, PREVIEW_DIM);
+            guiGraphics.blit(GuiPipeline.TEXTURED, PREVIEW_TEXTURE, menuX + menuWidth - PREVIEW_DIM - 4, menuY + 21, 0.0F, 0.0F, PREVIEW_DIM, PREVIEW_DIM, PREVIEW_DIM, PREVIEW_DIM);
         }
     }
 

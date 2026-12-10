@@ -1,8 +1,7 @@
 package ru.dimaskama.webcam.client.render;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import ru.dimaskama.webcam.Webcam;
 import ru.dimaskama.webcam.WebcamMod;
@@ -18,7 +17,7 @@ public class WebcamHud {
     private static final Identifier WEBCAM_NO_CONNECTION_SPRITE = WebcamMod.id("webcam_no_connection");
     private static final Identifier WEBCAM_CONNECTING_SPRITE = WebcamMod.id("webcam_connecting");
 
-    public static void drawHud(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public static void drawHud(GuiGraphicsExtractor guiGraphics) {
         ClientConfig config = WebcamModClient.CONFIG.getData();
         if (config.showIcons() && !Webcam.getService().isInReplay()) {
             guiGraphics.pose().pushMatrix();
@@ -38,7 +37,7 @@ public class WebcamHud {
             } else {
                 sprite = WEBCAM_DISABLED_SPRITE;
             }
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 16, 16);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, 0, 0, 16, 16);
             guiGraphics.pose().popMatrix();
         }
     }

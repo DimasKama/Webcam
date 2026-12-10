@@ -1,6 +1,8 @@
 package ru.dimaskama.webcam.neoforge;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +24,7 @@ import javax.annotation.Nullable;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 @Mod(Webcam.MOD_ID)
 public class WebcamNeoForge {
@@ -121,6 +124,14 @@ public class WebcamNeoForge {
                     @Override
                     public boolean isModLoaded(String modId) {
                         return ModList.get().isLoaded(modId);
+                    }
+
+                    @Override
+                    public Predicate<CommandSourceStack> getWebcamconfigCommandRequirement() {
+                        // Since 26.4 vanilla accepts only PermissionProviderCheck here, which can't query PermissionAPI
+                        // (it only sees PermissionSet). So the node is visible to everyone, and the actual
+                        // PermissionAPI check is performed on execution and suggestion
+                        return Commands.hasPermission(PermissionCheck.AlwaysPass.INSTANCE);
                     }
 
                     @Override

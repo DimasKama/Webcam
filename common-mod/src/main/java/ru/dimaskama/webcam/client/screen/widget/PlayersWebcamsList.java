@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 import ru.dimaskama.webcam.WebcamMod;
@@ -45,7 +45,7 @@ public class PlayersWebcamsList extends ContainerObjectSelectionList<PlayersWebc
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (shouldRefresh) {
             shouldRefresh = false;
             clearEntries();
@@ -68,7 +68,7 @@ public class PlayersWebcamsList extends ContainerObjectSelectionList<PlayersWebc
                 }
             }
         }
-        super.extractWidgetRenderState(guiGraphics, i, j, f);
+        super.extractWidgetRenderState(guiGraphics);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class PlayersWebcamsList extends ContainerObjectSelectionList<PlayersWebc
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
             int x = getX() + 2;
             int y = getY();
             int entryWidth = getWidth();
@@ -118,7 +118,7 @@ public class PlayersWebcamsList extends ContainerObjectSelectionList<PlayersWebc
 
             Identifier customIcon = source.getCustomIcon();
             if (customIcon != null) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, customIcon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+                guiGraphics.blit(GuiPipeline.TEXTURED, customIcon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             } else {
                 ClientPacketListener connection = Minecraft.getInstance().getConnection();
                 PlayerInfo playerInfo = connection != null ? connection.getPlayerInfo(source.getUuid()) : null;
@@ -126,14 +126,14 @@ public class PlayersWebcamsList extends ContainerObjectSelectionList<PlayersWebc
                 if (skin != null) {
                     PlayerFaceExtractor.extractRenderState(guiGraphics, skin, x, y, 32);
                 } else {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, UNKNOWN_SPRITE, x, y, 32, 32);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, UNKNOWN_SPRITE, x, y, 32, 32);
                 }
             }
 
             guiGraphics.text(Minecraft.getInstance().font, source.getName(), x + 36, y + 4, 0xFFFFFFFF);
 
             hideButton.setRectangle(20, 20, x + entryWidth - 4 - 22, y + ((entryHeight - 20) >> 1));
-            hideButton.extractRenderState(guiGraphics, mouseX, mouseY, deltaTicks);
+            hideButton.extractRenderState(guiGraphics);
         }
 
         @Override

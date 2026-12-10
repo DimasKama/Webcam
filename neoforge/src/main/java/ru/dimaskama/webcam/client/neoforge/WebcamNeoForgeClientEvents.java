@@ -1,7 +1,7 @@
 package ru.dimaskama.webcam.client.neoforge;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -14,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.lifecycle.ClientStartedEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import ru.dimaskama.webcam.Webcam;
@@ -59,7 +59,7 @@ public class WebcamNeoForgeClientEvents {
             public RenderType createWebcamRenderType(String name, RenderPipeline renderPipeline, Identifier textureId) {
                 return RenderType.create(
                         name,
-                        RenderSetup.builder(renderPipeline)
+                        RenderSetup.nonOitBuilder(renderPipeline)
                                 .withTexture("Sampler0", textureId, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
                                 .createRenderSetup()
                 );
@@ -78,9 +78,9 @@ public class WebcamNeoForgeClientEvents {
     }
 
     @SubscribeEvent
-    private static void onRenderGuiLayerEvent(RenderGuiLayerEvent.Post event) {
-        if (event.getName().equals(VanillaGuiLayers.CAMERA_OVERLAYS)) {
-            WebcamHud.drawHud(event.getGuiGraphics(), Minecraft.getInstance().getDeltaTracker());
+    private static void onRenderHudLayerEvent(RenderHudLayerEvent.Post event) {
+        if (event.getName().equals(VanillaHudLayers.CAMERA_OVERLAYS)) {
+            WebcamHud.drawHud(event.getGuiGraphics());
         }
     }
 

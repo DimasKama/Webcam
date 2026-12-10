@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import ru.dimaskama.webcam.WebcamMod;
@@ -23,11 +23,11 @@ public class PlayersWebcamsButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         extractDefaultSprite(guiGraphics);
         int spriteX = getX() + ((getWidth() - 12) >> 1);
         int spriteY = getY() + ((getHeight() - 12) >> 1);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, spriteX, spriteY, 12, 12, 0xFFFFFFFF);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SPRITE, spriteX, spriteY, 12, 12, 0xFFFFFFFF);
     }
 
     @Override

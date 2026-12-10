@@ -20,3 +20,22 @@ dependencies {
 
     compileOnly("maven.modrinth:iris:${iris_version}-fabric")
 }
+
+// Loom 1.20+ no longer provides the 'namedElements' configuration, which mod-gradle-scripts uses
+// to include this project into NeoForge jar. Without it NeoForge falls back to the '-dev' jar,
+// that is deleted by shadowJar, so the NeoForge jar silently ends up without common-mod classes
+def namedJar = tasks.register('namedJar', Jar) {
+    archiveClassifier = 'named'
+    from sourceSets.main.output
+}
+
+configurations {
+    namedElements {
+        canBeConsumed = true
+        canBeResolved = false
+    }
+}
+
+artifacts {
+    namedElements(namedJar)
+}

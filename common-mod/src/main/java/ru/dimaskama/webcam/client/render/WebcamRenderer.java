@@ -34,7 +34,7 @@ public class WebcamRenderer {
     }
 
     public static void renderRound(PoseStack.Pose pose, VertexConsumer consumer, float halfWidth, float halfHeight) {
-        int numVertices = Mth.clamp(Math.round(8.0F * Mth.TWO_PI * halfWidth), 48, 360);
+        int numVertices = Math.clamp(Math.round(8.0F * Mth.TWO_PI * halfWidth), 48, 360);
         consumer.addVertex(pose, 0.0F, 0.0F, 0.0F).setUv(0.5F, 0.5F);
         for (int i = 0; i <= numVertices; i++) {
             float angle = Mth.TWO_PI * i / numVertices;

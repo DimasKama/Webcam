@@ -2,13 +2,12 @@ package ru.dimaskama.webcam.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.util.UndashedUuid;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import ru.dimaskama.javah264.DecodeResult;
 import ru.dimaskama.javah264.H264Decoder;
 import ru.dimaskama.webcam.WebcamMod;
 import ru.dimaskama.webcam.client.cap.ImageUtil;
+import ru.dimaskama.webcam.client.render.DynamicImageTexture;
 import ru.dimaskama.webcam.net.NalUnit;
 import ru.dimaskama.webcam.net.VideoSource;
 
@@ -25,8 +24,7 @@ public class DisplayingVideo {
     private final AtomicReference<DecodeResult> newFrame = new AtomicReference<>();
     private volatile VideoSource lastSource;
     private long lastChunkTime;
-    private NativeImage image;
-    private DynamicTexture texture;
+    private DynamicImageTexture texture;
 
     public DisplayingVideo(UUID uuid) {
         this.uuid = uuid;
@@ -48,17 +46,15 @@ public class DisplayingVideo {
     public RenderData getRenderData() {
         DecodeResult newFrame = this.newFrame.getAndSet(null);
         if (newFrame != null) {
-            NativeImage image = ImageUtil.createNativeImage(this.image, newFrame.getWidth(), newFrame.getHeight(), newFrame.getImage());
-            if (image != this.image) {
-                if (texture != null) {
-                    texture.close();
-                }
-                texture = new DynamicTexture(textureId::getPath, image);
-                Minecraft.getInstance().getTextureManager().register(textureId, texture);
+            NativeImage prevImage = texture != null ? texture.getPixels() : null;
+            NativeImage image = ImageUtil.createNativeImage(prevImage, newFrame.getWidth(), newFrame.getHeight(), newFrame.getImage());
+            if (texture == null) {
+                texture = new DynamicImageTexture(textureId, image);
+            } else if (image != prevImage) {
+                texture.setPixels(image);
             } else {
                 texture.upload();
             }
-            this.image = image;
         }
         return texture != null ? new RenderData(lastSource, textureId) : null;
     }
@@ -88,7 +84,10 @@ public class DisplayingVideo {
     }
 
     public void close() {
-        Minecraft.getInstance().getTextureManager().release(textureId);
+        if (texture != null) {
+            texture.close();
+            texture = null;
+        }
     }
 
     public record RenderData(VideoSource source, Identifier textureId) {}
